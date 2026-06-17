@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code & Barcode Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Using a more reliable QR Code library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-svg@1.1.0/lib/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .creator {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .creator i {
+            margin-right: 8px;
+            color: #ffd700;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .app-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            background-color: #f1f5f9;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #555;
+        }
+
+        .tab:hover {
+            background-color: #e2e8f0;
+        }
+
+        .tab.active {
+            background-color: white;
+            color: #2575fc;
+            border-bottom: 3px solid #2575fc;
+        }
+
+        .content {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #444;
+        }
+
+        .input-group input {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2575fc;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .generate-btn {
+            background-color: #2575fc;
+            color: white;
+            flex: 1;
+        }
+
+        .generate-btn:hover {
+            background-color: #1c64e0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.3);
+        }
+
+        .download-btn {
+            background-color: #10b981;
+            color: white;
+            flex: 1;
+        }
+
+        .download-btn:hover {
+            background-color: #0da271;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .reset-btn {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background-color: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .code-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            background-color: #f8fafc;
+            border-radius: 15px;
+            min-height: 350px;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .code-container {
+            text-align: center;
+            padding: 20px;
+            max-width: 100%;
+        }
+
+        #qrcode, #barcode {
+            margin: 0 auto;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        #qrcode svg, #qrcode img {
+            width: 250px;
+            height: 250px;
+            border-radius: 5px;
+        }
+
+        #barcode {
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .instructions {
+            background-color: #f0f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #2575fc;
+        }
+
+        .instructions h3 {
+            color: #2575fc;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 25px;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .code-display {
+                min-height: 300px;
+            }
+        }
+
+        .placeholder {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .error {
+            color: #ef4444;
+            background-color: #fee2e2;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .success {
+            color: #10b981;
+            background-color: #d1fae5;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .qr-size-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .qr-size-control label {
+            font-weight: 600;
+        }
+        
+        .qr-size-control input {
+            width: 100px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-qrcode"></i> QR & Barcode Generator</h1>
+            <p>Generate QR codes and barcodes instantly from any URL or text input. Download your codes for free!</p>
+            <div class="creator">
+                <i class="fas fa-code"></i> Created by Darpan Sukla
+            </div>
+        </header>
+
+        <main class="app-container">
+            <div class="tabs">
+                <div class="tab active" data-tab="qrcode">QR Code Generator</div>
+                <div class="tab" data-tab="barcode">Barcode Generator</div>
+            </div>
+
+            <div class="content">
+                <!-- QR Code Tab -->
+                <div id="qrcode-tab" class="tab-content active">
+                    <div class="input-section">
+                        <div class="input-group">
+                            <label for="qr-input"><i class="fas fa-link"></i> Enter URL or Text for QR Code</label>
+                            <input type="text" id="qr-input" placeholder="https://example.com or any text you want to encode" value="https://www.instagram.com/darpan.sukla">
+                            <div id="qr-error" class="error"></div>
+                            <div id="qr-success" class="success"></div>
+                        </div>
+                        
+                        <div class="qr-size-control">
+                            <label for="qr-size">QR Code Size:</label>
+                            <input type="number" id="qr-size" min="100" max="500" value="250">
+                            <span>px (100-500)</span>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="generate-btn" id="generate-qr">
+                                <i class="fas fa-bolt"></i> Generate QR Code
+                            </button>
+                            <button class="download-btn" id="download-qr" disabled>
+                                <i class="fas fa-download"></i> Download QR Code
+                            </button>
+                            <button class="reset-btn" id="reset-qr">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="code-display">
+                        <div class="code-container">
+                            <div id="qrcode"></div>
+                            <p id="qr-placeholder" class="placeholder">Your QR code will appear here after generation</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barcode Tab -->
+                <div id="barcode-tab" class="tab-content">
+                    <div class="input-section">
+                        <div class="input-group">
+                            <label for="barcode-input"><i class="fas fa-barcode"></i> Enter Text for Barcode</label>
+                            <input type="text" id="barcode-input" placeholder="Enter text or numbers for barcode generation" value="123456789012">
+                            <div id="barcode-error" class="error"></div>
+                            <div id="barcode-success" class="success"></div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="generate-btn" id="generate-barcode">
+                                <i class="fas fa-bolt"></i> Generate Barcode
+                            </button>
+                            <button class="download-btn" id="download-barcode" disabled>
+                                <i class="fas fa-download"></i> Download Barcode
+                            </button>
+                            <button class="reset-btn" id="reset-barcode">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="code-display">
+                        <div class="code-container">
+                            <svg id="barcode"></svg>
+                            <p id="barcode-placeholder" class="placeholder">Your barcode will appear here after generation</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> How to Use This Generator</h3>
+                    <ul>
+                        <li>Select between <strong>QR Code</strong> or <strong>Barcode</strong> generation using the tabs above</li>
+                        <li>Enter any URL or text in the input field (for barcodes, numbers work best)</li>
+                        <li>Click the <strong>Generate</strong> button to create your code instantly</li>
+                        <li>Once generated, you can <strong>Download</strong> the code as an image</li>
+                        <li>Use the <strong>Reset</strong> button to clear the current code and start over</li>
+                        <li>For QR codes, you can adjust the size using the size control</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>QR Code & Barcode Generator &copy; 2023 | Created by Darpan Sukla</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetTab = tab.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${targetTab}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                    
+                    // Clear any errors when switching tabs
+                    clearErrors();
+                });
+            });
+            
+            // QR Code functionality
+            const qrInput = document.getElementById('qr-input');
+            const qrSizeInput = document.getElementById('qr-size');
+            const generateQrBtn = document.getElementById('generate-qr');
+            const downloadQrBtn = document.getElementById('download-qr');
+            const resetQrBtn = document.getElementById('reset-qr');
+            const qrCodeContainer = document.getElementById('qrcode');
+            const qrPlaceholder = document.getElementById('qr-placeholder');
+            const qrError = document.getElementById('qr-error');
+            const qrSuccess = document.getElementById('qr-success');
+            
+            // Function to generate QR code
+            function generateQRCode(text, size = 250) {
+                qrCodeContainer.innerHTML = '';
+                qrPlaceholder.style.display = 'none';
+                
+                if (!text || text.trim() === '') {
+                    showError(qrError, 'Please enter a URL or text to generate a QR code');
+                    return false;
+                }
+                
+                try {
+                    // Create QR code using the library
+                    const qrcode = new QRCode({
+                        content: text,
+                        padding: 4,
+                        width: size,
+                        height: size,
+                        color: "#000000",
+                        background: "#ffffff",
+                        ecl: "M" // Error correction level: L, M, Q, H
+                    });
+                    
+                    // Get SVG string and add to container
+                    const svg = qrcode.svg();
+                    qrCodeContainer.innerHTML = svg;
+                    
+                    // Enable download button
+                    downloadQrBtn.disabled = false;
+                    
+                    // Show success message
+                    showSuccess(qrSuccess, 'QR code generated successfully!');
+                    clearErrors();
+                    
+                    return true;
+                } catch (error) {
+                    console.error('QR Code generation error:', error);
+                    showError(qrError, 'Failed to generate QR code. Please try a different text or check your input.');
+                    return false;
+                }
+            }
+            
+            // Generate QR Code on button click
+            generateQrBtn.addEventListener('click', function() {
+                const inputText = qrInput.value.trim();
+                const size = parseInt(qrSizeInput.value) || 250;
+                
+                // Validate size
+                if (size < 100 || size > 500) {
+                    showError(qrError, 'Please enter a size between 100 and 500 pixels');
+                    return;
+                }
+                
+                generateQRCode(inputText, size);
+            });
+            
+            // Download QR Code
+            downloadQrBtn.addEventListener('click', function() {
+                const svg = qrCodeContainer.querySelector('svg');
+                if (!svg || qrPlaceholder.style.display !== 'none') {
+                    showError(qrError, 'No QR code to download. Please generate one first.');
+                    return;
+                }
+                
+                // Convert SVG to canvas then to PNG for download
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Set canvas dimensions
+                const size = parseInt(qrSizeInput.value) || 250;
+                canvas.width = size;
+                canvas.height = size;
+                
+                const img = new Image();
+                img.onload = function() {
+                    ctx.drawImage(img, 0, 0);
+                    
+                    const link = document.createElement('a');
+                    link.download = `qr-code-${Date.now()}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    
+                    showSuccess(qrSuccess, 'QR code downloaded successfully!');
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+            });
+            
+            // Reset QR Code
+            resetQrBtn.addEventListener('click', function() {
+                qrInput.value = '';
+                qrSizeInput.value = '250';
+                qrCodeContainer.innerHTML = '';
+                qrPlaceholder.style.display = 'block';
+                downloadQrBtn.disabled = true;
+                clearErrors();
+                hideSuccess();
+            });
+            
+            // Barcode functionality
+            const barcodeInput = document.getElementById('barcode-input');
+            const generateBarcodeBtn = document.getElementById('generate-barcode');
+            const downloadBarcodeBtn = document.getElementById('download-barcode');
+            const resetBarcodeBtn = document.getElementById('reset-barcode');
+            const barcodeContainer = document.getElementById('barcode');
+            const barcodePlaceholder = document.getElementById('barcode-placeholder');
+            const barcodeError = document.getElementById('barcode-error');
+            const barcodeSuccess = document.getElementById('barcode-success');
+            
+            // Generate Barcode
+            generateBarcodeBtn.addEventListener('click', function() {
+                const inputText = barcodeInput.value.trim();
+                
+                if (!inputText) {
+                    showError(barcodeError, 'Please enter text to generate a barcode');
+                    return;
+                }
+                
+                // Hide placeholder
+                barcodePlaceholder.style.display = 'none';
+                
+                try {
+                    // Generate barcode
+                    JsBarcode("#barcode", inputText, {
+                        format: "CODE128",
+                        width: 2,
+                        height: 100,
+                        displayValue: true,
+                        fontSize: 18,
+                        background: "#ffffff",
+                        lineColor: "#000000",
+                        margin: 15
+                    });
+                    
+                    // Enable download button
+                    downloadBarcodeBtn.disabled = false;
+                    
+                    // Show success message
+                    showSuccess(barcodeSuccess, 'Barcode generated successfully!');
+                    clearErrors();
+                } catch (error) {
+                    showError(barcodeError, 'Failed to generate barcode. Please try different text (numbers work best).');
+                    console.error(error);
+                }
+            });
+            
+            // Download Barcode
+            downloadBarcodeBtn.addEventListener('click', function() {
+                const svg = barcodeContainer;
+                if (!svg || svg.innerHTML.trim() === '' || barcodePlaceholder.style.display !== 'none') {
+                    showError(barcodeError, 'No barcode to download. Please generate one first.');
+                    return;
+                }
+                
+                // Convert SVG to canvas then to PNG for download
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Set canvas dimensions
+                const svgSize = svg.getBoundingClientRect();
+                canvas.width = svgSize.width;
+                canvas.height = svgSize.height;
+                
+                const img = new Image();
+                img.onload = function() {
+                    ctx.drawImage(img, 0, 0);
+                    
+                    const link = document.createElement('a');
+                    link.download = `barcode-${Date.now()}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    
+                    showSuccess(barcodeSuccess, 'Barcode downloaded successfully!');
+                };
+                
+                img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+            });
+            
+            // Reset Barcode
+            resetBarcodeBtn.addEventListener('click', function() {
+                barcodeInput.value = '';
+                barcodeContainer.innerHTML = '';
+                barcodePlaceholder.style.display = 'block';
+                downloadBarcodeBtn.disabled = true;
+                clearErrors();
+                hideSuccess();
+            });
+            
+            // Auto-generate QR code when user stops typing (after 1.5 seconds)
+            let qrTimeout;
+            qrInput.addEventListener('input', function() {
+                clearTimeout(qrTimeout);
+                qrTimeout = setTimeout(() => {
+                    if (qrInput.value.trim().length > 0) {
+                        const size = parseInt(qrSizeInput.value) || 250;
+                        generateQRCode(qrInput.value.trim(), size);
+                    }
+                }, 1500);
+            });
+            
+            // Auto-generate barcode when user stops typing (after 1.5 seconds)
+            let barcodeTimeout;
+            barcodeInput.addEventListener('input', function() {
+                clearTimeout(barcodeTimeout);
+                barcodeTimeout = setTimeout(() => {
+                    if (barcodeInput.value.trim().length > 0) {
+                        generateBarcodeBtn.click();
+                    }
+                }, 1500);
+            });
+            
+            // Update QR code size
+            qrSizeInput.addEventListener('change', function() {
+                const size = parseInt(qrSizeInput.value) || 250;
+                if (size < 100) qrSizeInput.value = 100;
+                if (size > 500) qrSizeInput.value = 500;
+                
+                if (qrInput.value.trim().length > 0) {
+                    generateQRCode(qrInput.value.trim(), parseInt(qrSizeInput.value));
+                }
+            });
+            
+            // Helper functions
+            function showError(errorElement, message) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+            }
+            
+            function showSuccess(successElement, message) {
+                successElement.textContent = message;
+                successElement.style.display = 'block';
+            }
+            
+            function hideSuccess() {
+                document.querySelectorAll('.success').forEach(success => {
+                    success.style.display = 'none';
+                });
+            }
+            
+            function clearErrors() {
+                document.querySelectorAll('.error').forEach(error => {
+                    error.style.display = 'none';
+                    error.textContent = '';
+                });
+            }
+            
+            // Generate initial codes
+            generateQRCode(qrInput.value.trim(), parseInt(qrSizeInput.value));
+            generateBarcodeBtn.click();
+        });
+    </script>
+</body>
+</html>
